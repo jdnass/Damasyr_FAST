@@ -10,6 +10,7 @@ KEY=os.environ.get('ELEVENLABS_DAMASYR_KEY','').strip()
 MODEL='eleven_v4'
 SETTINGS={'stability':0.65,'similarity_boost':0.75}
 NAMES={'me':'Nour','male':'Hadi N','female':'Ghaida'}
+VOICE_SECRETS={'me':'NOUR_KEY','male':'HADI_N_KEY','female':'GHAIDA_KEY'}
 API='https://api.elevenlabs.io'
 CAP=8000
 
@@ -30,22 +31,20 @@ def request(path,data=None):
     except urllib.error.URLError:
         raise RuntimeError('Could not connect to ElevenLabs.') from None
 
-def lookup(name):
-    matches=set()
-    token=None
-    seen=set()
-    while True:
-        params={'search':name,'page_size':'100'}
-        if token: params['next_page_token']=token
-        page=json.loads(request('/v2/voices?'+urllib.parse.urlencode(params)))
-        for voice in page.get('voices',[]):
-            if str(voice.get('name','')).strip().casefold()==name.casefold() and voice.get('voice_id'): matches.add(voice['voice_id'])
-        token=page.get('next_page_token')
-        if not page.get('has_more') or not token or token in seen: break
-        seen.add(token)
-    if len(matches)!=1:
-        raise RuntimeError(f'Expected exactly one saved voice named {name}. Verify the exact name in your ElevenLabs voice library. No speech requested.')
-    return next(iter(matches))
+def configured_voice(role):
+    secret=VOICE_SECRETS[role]
+    voice_id=os.environ.get(secret,'').strip()
+    if not voice_id:
+        raise RuntimeError(f'Missing voice ID secret {secret} in the Damasyr_FAST repository. No speech requested.')
+    if not re.fullmatch(r'[A-Za-z0-9_-]{5,128}',voice_id):
+        raise RuntimeError(f'{secret} must contain the ElevenLabs voice ID, not a URL or display name.')
+    try:
+        details=json.loads(request('/v1/voices/'+urllib.parse.quote(voice_id,safe='')))
+    except RuntimeError as err:
+        raise RuntimeError(f'Could not verify {NAMES[role]} via {secret}. {err}') from None
+    if details.get('voice_id')!=voice_id:
+        raise RuntimeError(f'Voice verification failed for {secret}; no speech requested.')
+    return voice_id
 
 def valid(file):
     if not file.is_file() or file.stat().st_size<100: return False
@@ -63,7 +62,7 @@ def save(records):
 
 def main():
     if not KEY: raise RuntimeError('Missing repository secret ELEVENLABS_DAMASYR_KEY.')
-    voices={role:lookup(name) for role,name in NAMES.items()}
+    voices={role:configured_voice(role) for role in NAMES}
     if len(set(voices.values()))!=3: raise RuntimeError('The voice IDs must be distinct.')
     for role,name in NAMES.items(): print(f'Verified saved voice {name} ({role}).',flush=True)
     plan=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/export-audio-targets.cjs')],text=True))

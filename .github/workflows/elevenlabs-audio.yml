@@ -33,6 +33,9 @@ jobs:
         timeout-minutes: 40
         env:
           ELEVENLABS_DAMASYR_KEY: ${{ secrets.ELEVENLABS_DAMASYR_KEY }}
+          NOUR_KEY: ${{ secrets.NOUR_KEY }}
+          HADI_N_KEY: ${{ secrets.HADI_N_KEY }}
+          GHAIDA_KEY: ${{ secrets.GHAIDA_KEY }}
           AUDIO_SCOPE: ${{ inputs.scope }}
         run: python3 scripts/generate-elevenlabs.py
       - name: Back up validated recordings

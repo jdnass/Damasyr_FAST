@@ -1,7 +1,7 @@
 "use strict";
 const PREFIX = "damasyr-fast-pwa-";
-const CACHE = PREFIX + "pilot-v1";
-const SHELL = ["./", "./index.html", "./styles.css?v=pilot-v1", "./course.js?v=pilot-v1", "./grammar-data.js?v=pilot-v1", "./grammar.js?v=pilot-v1", "./app.js?v=pilot-v1", "./pwa.js?v=pilot-v1", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png"];
+const CACHE = PREFIX + "expansion-v2";
+const SHELL = ["./", "./index.html", "./styles.css?v=expansion-v2", "./course.js?v=expansion-v2", "./chapters-02-07.js?v=expansion-v2", "./chapters-17-20.js?v=expansion-v2", "./chapters-33-38.js?v=expansion-v2", "./chapters-49-54.js?v=expansion-v2", "./grammar-data.js?v=expansion-v2", "./grammar.js?v=expansion-v2", "./app.js?v=expansion-v2", "./pwa.js?v=expansion-v2", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png"];
 const scoped = url => url.origin === self.location.origin && url.href.startsWith(self.registration.scope);
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL.map(asset=>new Request(new URL(asset,self.registration.scope),{cache:"reload"})))).then(()=>self.skipWaiting()));

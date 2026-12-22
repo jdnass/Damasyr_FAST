@@ -6,10 +6,11 @@ on:
         description: 'Generate selected Arabic chapters, or verify saved voices'
         type: choice
         required: true
-        default: arabic-units-2-21
+        default: arabic-units-22-41
         options:
           - arabic-unit-1
           - arabic-units-2-21
+          - arabic-units-22-41
           - verify
 permissions:
   contents: write

@@ -3,15 +3,16 @@ on:
   workflow_dispatch:
     inputs:
       scope:
-        description: 'Generate selected Arabic chapters, or verify saved voices'
+        description: 'Generate selected Arabic chapters or vocabulary, or verify saved voices'
         type: choice
         required: true
-        default: arabic-units-42-64
+        default: arabic-vocabulary
         options:
           - arabic-unit-1
           - arabic-units-2-21
           - arabic-units-22-41
           - arabic-units-42-64
+          - arabic-vocabulary
           - verify
 permissions:
   contents: write

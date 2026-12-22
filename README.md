@@ -1,8 +1,8 @@
 # Damasyr FAST
 A separate, offline-capable course for everyday urban Damascene Syrian Arabic, adapted from the user's MoSA FAST app.
 
-## Course expansion
-23 of 64 chapters are available (original chapters 1–7, 17–20, 33–38, and 49–54). They contain 1,264 original English dialogue and supplemental sentences, 2,092 mapped vocabulary entries (including overlapping standard/extended collections), and 24 concise dialect grammar units. The MSA comparison preserves the original source text. The remaining chapters are not yet included. See [course progress](COURSE-PROGRESS.md) for the full chapter list.
+## Complete course
+All 64 chapters are available. They contain 3,328 original English dialogue and supplemental sentences across 548 sublessons, 5,379 mapped vocabulary entries (including overlapping standard/extended collections), and 24 concise dialect grammar units. The MSA comparison preserves the original source text. See [course progress](COURSE-PROGRESS.md) for the full chapter list.
 
 Use the lesson gear to enable or disable the sentence widgets. MSA and notes are opt-in per sentence; vocabulary cards have separate optional widgets. Audio is intentionally unavailable pending the audio phase.
 

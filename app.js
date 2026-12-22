@@ -331,7 +331,7 @@ const threadIcon=l=>{
  return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art+'</svg>';
 };
 function renderInbox(){
- main.innerHTML='<header class="page-header"><h1>Lessons</h1><div class="toolbar">'+toolbarButton("lesson-settings","gear","Lesson settings")+'</div></header><p class="muted">'+lessons.length+' of 64 chapters available. More chapters are in preparation.</p><div class="thread-list">'+lessons.map((l,i)=>'<button class="thread" data-lesson="'+i+'"><span class="thread-icon '+threadTheme(l)+'">'+threadIcon(l)+'</span><span>'+esc(label(l))+'</span><span class="thread-chevron">'+icon("right")+'</span></button>').join("")+'</div>';
+ main.innerHTML='<header class="page-header"><h1>Lessons</h1><div class="toolbar">'+toolbarButton("lesson-settings","gear","Lesson settings")+'</div></header><p class="muted">'+lessons.length+' chapters</p><div class="thread-list">'+lessons.map((l,i)=>'<button class="thread" data-lesson="'+i+'"><span class="thread-icon '+threadTheme(l)+'">'+threadIcon(l)+'</span><span>'+esc(label(l))+'</span><span class="thread-chevron">'+icon("right")+'</span></button>').join("")+'</div>';
 }
 function lessonPlaybackControls(){
  if(!lesson().sections.some(s=>s.lines.some(m=>recordingPath(m.ar,voiceFor(lesson(),m)))))return '<div class="audio-pilot">Audio coming in a later phase</div>';

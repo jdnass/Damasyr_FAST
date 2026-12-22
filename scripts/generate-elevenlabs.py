@@ -1,4 +1,4 @@
-"""Generate only Arabic Language (chapter 1) recordings. Never expose voice IDs or the key."""
+"""Generate selected Arabic lesson recordings. Never expose voice IDs or the key."""
 import hashlib, json, os, re, subprocess, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
@@ -12,7 +12,7 @@ SETTINGS={'stability':0.65,'similarity_boost':0.75}
 NAMES={'me':'Nour','male':'Hadi N','female':'Ghaida'}
 VOICE_SECRETS={'me':'NOUR_KEY','male':'HADI_N_KEY','female':'GHAIDA_KEY'}
 API='https://api.elevenlabs.io'
-CAP=8000
+CAP=80000
 
 def request(path,data=None):
     headers={'xi-api-key':KEY,'accept':'application/json' if data is None else 'audio/mpeg'}
@@ -66,7 +66,7 @@ def main():
     if len(set(voices.values()))!=3: raise RuntimeError('The voice IDs must be distinct.')
     for role,name in NAMES.items(): print(f'Verified saved voice {name} ({role}).',flush=True)
     plan=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/export-audio-targets.cjs')],text=True))
-    targets=plan['targets']; print(f"Chapter 1: {plan['entries']} lines; {len(targets)} unique recordings.")
+    targets=plan['targets']; print(f"Selected chapters: {plan['entries']} lines; {len(targets)} unique recordings.")
     if os.environ.get('AUDIO_SCOPE')=='verify': print('Voice verification only: no TTS requests made.');return
     DEST.mkdir(parents=True,exist_ok=True)
     records=json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
@@ -91,5 +91,5 @@ def main():
         records.setdefault(role,{})[text]=rel
         save(records)
         print(f'Saved {i}/{len(pending)} new clips.',flush=True)
-    print('Chapter 1 Arabic recordings complete.')
+    print('Selected Arabic recordings complete.')
 if __name__=='__main__': main()

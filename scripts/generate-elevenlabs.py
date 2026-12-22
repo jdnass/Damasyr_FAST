@@ -65,6 +65,7 @@ def main():
     voices={role:configured_voice(role) for role in NAMES}
     if len(set(voices.values()))!=3: raise RuntimeError('The voice IDs must be distinct.')
     for role,name in NAMES.items(): print(f'Verified saved voice {name} ({role}).',flush=True)
+    voices['vocab']=voices['male']
     plan=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/export-audio-targets.cjs')],text=True))
     targets=plan['targets']; print(f"Selected chapters: {plan['entries']} lines; {len(targets)} unique recordings.")
     if os.environ.get('AUDIO_SCOPE')=='verify': print('Voice verification only: no TTS requests made.');return
@@ -81,6 +82,10 @@ def main():
             pending.append((role,text,rel))
     chars=sum(len(t) for _,t,_ in pending)
     if chars>CAP: raise RuntimeError('Character guard exceeded; no speech requested.')
+    if os.environ.get('AUDIO_SCOPE')=='arabic-vocabulary':
+        pending=pending[:500]
+        chars=sum(len(t) for _,t,_ in pending)
+        print('Vocabulary batch limited to 500 new clips; rerun until all are complete.',flush=True)
     print(f'{len(pending)} missing clips, {chars} Arabic input characters; {len(targets)-len(pending)} already validated.')
     save(records)
     for i,(role,text,rel) in enumerate(pending,1):
@@ -91,5 +96,8 @@ def main():
         records.setdefault(role,{})[text]=rel
         save(records)
         print(f'Saved {i}/{len(pending)} new clips.',flush=True)
-    print('Selected Arabic recordings complete.')
+    if os.environ.get('AUDIO_SCOPE')=='arabic-vocabulary':
+        remaining=sum(1 for t in targets if t['text'] not in records.get('vocab',{}))
+        print(f'Vocabulary recordings remaining: {remaining}',flush=True)
+    else: print('Selected Arabic recordings complete.')
 if __name__=='__main__': main()

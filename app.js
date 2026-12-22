@@ -44,7 +44,8 @@ const completionKey=(l,i)=>l.id+":"+i;
 const lessonDone=l=>l.sections.filter((s,i)=>state.completed[completionKey(l,i)]).length;
 const label=l=>l.id==="customs"?"Customs":l.id==="exchange"?"Currency exchange":l.title;
 const partner=(l,s)=>s?.role||(l.id==="exchange"?"Exchange clerk":l.role);
-const voiceFor=(l,m)=>m.speaker==="narrator"?(l.narratorVoice||"vocab"):m.speaker==="me"?"me":l.partnerVoice;
+const englishVoiceFor=(l,m)=>m.speaker==="narrator"?(l.narratorVoice||"vocab"):m.speaker==="me"?"me":(l.partnerVoice||(l.other==="Woman"?"female":"male"));
+const voiceFor=(l,m)=>m.speaker==="narrator"?(l.id==="arabic-language"?"male":(l.narratorVoice||"male")):englishVoiceFor(l,m);
 function notify(message){const box=document.getElementById("toast");box.textContent=message;box.className="toast";clearTimeout(toastTimer);toastTimer=setTimeout(()=>{box.textContent=""},3400)}
 function scrollTop(){window.scrollTo({top:0,behavior:"instant"})}
 function selectView(v){if(!["lessons","vocabulary","grammar"].includes(v))return;stopAudio();closeSheet();state.view=v;if(v==="grammar")grammarReset();openThread=false;lessonTab="conversation";reviewStep=0;flashIndex=0;flipped=false;vocabMsaOpen=false;vocabNoteOpen=false;persist();render();scrollTop()}
@@ -387,7 +388,7 @@ function renderReview(l){
  if(!deck.length){host.innerHTML='<div class="empty review-empty">'+icon("star")+'<strong>No starred sentences yet</strong><span>Star any sentence in this lesson to practice it here.</span><button class="btn" data-action="lesson-conversation">Return to conversation</button></div>';return}
  reviewStep=Math.max(0,Math.min(deck.length*2-1,reviewStep));
  const i=Math.floor(reviewStep/2),isAr=reviewStep%2===1,{message:m,key}=deck[i],voice=voiceFor(l,m);
- host.innerHTML='<div class="review-top"><span>Starred sentences</span><span>Sentence '+(i+1)+' of '+deck.length+'</span></div><button class="flash review-flash" data-action="review-flip" aria-label="'+(isAr?'Show English':'Reveal Arabic')+'"><span class="review-face">'+(isAr?'Arabic':'English')+'</span>'+(isAr?'<span class="review-ar" lang="ar" dir="rtl">'+showAr(m.ar)+'</span>':'<span class="review-en" lang="en">'+esc(m.en)+'</span>')+'<span class="flash-hint">'+(isAr?'Tap to show English':'Tap to reveal Arabic')+'</span></button><div class="review-controls"><button class="btn review-arrow" data-action="review-prev" aria-label="Previous step" '+(reviewStep===0?'disabled':'')+'>'+icon("left")+'</button><div class="review-card-tools">'+audioButton(isAr?m.ar:m.en,isAr?voice:"en-"+voice,isAr?"Arabic":"English")+starButton(key)+'</div><button class="btn primary review-arrow" data-action="review-next" aria-label="Next step" '+(reviewStep===deck.length*2-1?'disabled':'')+'>'+icon("right")+'</button></div><div class="review-swipe-hint">Swipe right for next sentence · Left to go back</div>';
+ host.innerHTML='<div class="review-top"><span>Starred sentences</span><span>Sentence '+(i+1)+' of '+deck.length+'</span></div><button class="flash review-flash" data-action="review-flip" aria-label="'+(isAr?'Show English':'Reveal Arabic')+'"><span class="review-face">'+(isAr?'Arabic':'English')+'</span>'+(isAr?'<span class="review-ar" lang="ar" dir="rtl">'+showAr(m.ar)+'</span>':'<span class="review-en" lang="en">'+esc(m.en)+'</span>')+'<span class="flash-hint">'+(isAr?'Tap to show English':'Tap to reveal Arabic')+'</span></button><div class="review-controls"><button class="btn review-arrow" data-action="review-prev" aria-label="Previous step" '+(reviewStep===0?'disabled':'')+'>'+icon("left")+'</button><div class="review-card-tools">'+audioButton(isAr?m.ar:m.en,isAr?voice:"en-"+englishVoiceFor(l,m),isAr?"Arabic":"English")+starButton(key)+'</div><button class="btn primary review-arrow" data-action="review-next" aria-label="Next step" '+(reviewStep===deck.length*2-1?'disabled':'')+'>'+icon("right")+'</button></div><div class="review-swipe-hint">Swipe right for next sentence · Left to go back</div>';
 }
 function moveReview(delta,skipSentence=false){
  const deck=reviewDeck();if(!deck.length)return;
@@ -527,7 +528,11 @@ function closeSheet(){if(dialog.open)dialog.close();sheetType=""}
 function updateFilterCount(){const target=document.getElementById("filtered-count");if(target)target.textContent=deckWords().length}
 function render(){applyTextSizes();renderShell();if(state.view==="vocabulary")renderVocab();else if(state.view==="grammar")renderGrammar();else renderLesson()}
 let talking=null,player=null,queue=[],queueIndex=0,queueTimer=null,lessonRun=null;
-function recordingPath(ar,voice){return window.DAMASYR_FAST_AUDIO?.[voice]?.[ar]||(voice==="vocab"?window.DAMASYR_REUSED_VOCAB?.[ar]:null)||null}
+function recordingPath(ar,voice){
+ const english=window.DAMASYR_ENGLISH_AUDIO?.[voice]?.[ar];
+ if(english)return "https://jdnass.github.io/MoSA_FAST/audio/elevenlabs/"+english;
+ return window.DAMASYR_FAST_AUDIO?.[voice]?.[ar]||(voice==="vocab"?window.DAMASYR_REUSED_VOCAB?.[ar]:null)||null
+}
 function stopAudio(lessonMessage="Playback stopped."){
  const wasLesson=!!lessonRun;lessonRun=null;
  clearTimeout(queueTimer);queueTimer=null;queue=[];queueIndex=0;
@@ -550,7 +555,7 @@ function conversationPlaylist(l,scope,currentIndex,language="ar"){
  return selected.flatMap(section=>l.sections[section].lines.flatMap((m,line)=>{
   const voice=voiceFor(l,m);
   const arabic={section,line,language:"Arabic",path:recordingPath(m.ar,voice)};
-  return language==="en-ar"?[{section,line,language:"English",path:recordingPath(m.en,"en-"+voice)},arabic]:[arabic];
+  return language==="en-ar"?[{section,line,language:"English",path:recordingPath(m.en,"en-"+englishVoiceFor(l,m))},arabic]:[arabic];
  }));
 }
 function englishPlaybackReady(l,scope,currentIndex){

@@ -1,0 +1,14 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const ctx = {window:{}};
+vm.runInNewContext(fs.readFileSync(path.join(root,'course.js'),'utf8'),ctx);
+const l=ctx.window.DAMASYR_LESSONS[0];
+if(l.id!=='arabic-language') throw Error('Unexpected first lesson; no audio requested.');
+const lines=l.sections.flatMap(s=>s.lines);
+if(lines.length!==56) throw Error('Unexpected Chapter 1 length; no audio requested.');
+const entries=lines.map(m=>({role:m.speaker==='me'?'me':'male',text:m.ar}));
+if(entries.some(m=>!m.text||!/[\u0600-\u06ff]/.test(m.text)))throw Error('Invalid Arabic text');
+const targets=[...new Map(entries.map(t=>[JSON.stringify([t.role,t.text]),t])).values()];
+console.log(JSON.stringify({entries:entries.length,targets}));

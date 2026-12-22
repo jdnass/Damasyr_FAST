@@ -1,0 +1,57 @@
+name: Generate Damasyr FAST ElevenLabs audio
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Generate Chapter 1 Arabic only, or verify saved voices'
+        type: choice
+        required: true
+        default: arabic-unit-1
+        options:
+          - arabic-unit-1
+          - verify
+permissions:
+  contents: write
+concurrency:
+  group: damasyr-fast-elevenlabs
+  cancel-in-progress: false
+jobs:
+  audio:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify generation tools
+        run: |
+          command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python3 -m py_compile scripts/generate-elevenlabs.py
+          node --check scripts/export-audio-targets.cjs
+      - name: Verify saved voices and generate Chapter 1
+        timeout-minutes: 40
+        env:
+          ELEVENLABS_DAMASYR_KEY: ${{ secrets.ELEVENLABS_DAMASYR_KEY }}
+          AUDIO_SCOPE: ${{ inputs.scope }}
+        run: python3 scripts/generate-elevenlabs.py
+      - name: Back up validated recordings
+        if: ${{ always() && inputs.scope == 'arabic-unit-1' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: damasyr-chapter-1-audio-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            audio/elevenlabs/
+            audio-map.js
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Publish validated recordings
+        if: ${{ always() && inputs.scope == 'arabic-unit-1' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/elevenlabs audio-map.js
+          if git diff --cached --quiet; then echo "No new validated recordings."; exit 0; fi
+          git commit -m "Publish Damasyr FAST Chapter 1 Arabic recordings"
+          git pull --rebase origin main
+          git push origin HEAD:main

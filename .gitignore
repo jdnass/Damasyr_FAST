@@ -1,0 +1,18 @@
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.local.json
+secrets.local.json
+
+# Local development artifacts
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.DS_Store
+*.log

@@ -83,9 +83,9 @@ def main():
     chars=sum(len(t) for _,t,_ in pending)
     if chars>CAP: raise RuntimeError('Character guard exceeded; no speech requested.')
     if os.environ.get('AUDIO_SCOPE')=='arabic-vocabulary':
-        pending=pending[:500]
+        pending=pending[:2000]
         chars=sum(len(t) for _,t,_ in pending)
-        print('Vocabulary batch limited to 500 new clips; rerun until all are complete.',flush=True)
+        print('Vocabulary batch limited to 2000 new clips; rerun until all are complete.',flush=True)
     print(f'{len(pending)} missing clips, {chars} Arabic input characters; {len(targets)-len(pending)} already validated.')
     save(records)
     for i,(role,text,rel) in enumerate(pending,1):

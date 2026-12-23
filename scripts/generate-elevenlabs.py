@@ -65,7 +65,7 @@ def main():
     voices={role:configured_voice(role) for role in NAMES}
     if len(set(voices.values()))!=3: raise RuntimeError('The voice IDs must be distinct.')
     for role,name in NAMES.items(): print(f'Verified saved voice {name} ({role}).',flush=True)
-    voices['vocab']=voices['male']
+    voices['vocab']=voices['me']
     plan=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/export-audio-targets.cjs')],text=True))
     targets=plan['targets']; print(f"Selected chapters: {plan['entries']} lines; {len(targets)} unique recordings.")
     if os.environ.get('AUDIO_SCOPE')=='verify': print('Voice verification only: no TTS requests made.');return
